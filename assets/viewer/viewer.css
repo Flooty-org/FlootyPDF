@@ -1,0 +1,363 @@
+.flooty-pdf { display: block; width: 100%; height: 100%; }
+
+.flooty-pdf {
+    color-scheme: dark;
+    --surface: rgba(20, 21, 26, 0.64);
+    --surface-strong: rgba(20, 21, 26, 0.88);
+    --surface-2: rgba(255, 255, 255, 0.055);
+    --border: rgba(255, 255, 255, 0.14);
+    --border-soft: rgba(255, 255, 255, 0.09);
+    --fg: #e8e8e8;
+    --muted: rgba(255, 255, 255, 0.5);
+    --accent: #b18cff;
+    --accent-soft: rgba(177, 140, 255, 0.13);
+    --accent-border: rgba(177, 140, 255, 0.5);
+    --mono: Menlo, Consolas, "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.flooty-pdf * { box-sizing: border-box; }
+.flooty-pdf #pdfLayerRoot, .flooty-pdf section[data-session]:not([hidden]){ display: flex; width: 100%; height: 100%; overflow: hidden; }
+.flooty-pdf section[data-session][hidden]{ display: none !important; }
+.flooty-pdf #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: var(--fg);
+    background: transparent;
+    font-family: var(--sans);
+    display: flex;
+    flex-direction: column;
+}
+.flooty-pdf #header {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+.flooty-pdf #header > * { pointer-events: auto; }
+.flooty-pdf .pdf-glass {
+    background: rgba(17, 18, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+.flooty-pdf button, .flooty-pdf input[type="number"]{
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.65);
+    font: 11px/1.2 var(--mono);
+    outline: none;
+}
+.flooty-pdf button {
+    min-height: 24px;
+    padding: 4px 7px;
+    cursor: pointer;
+}
+.flooty-pdf button:hover {
+    color: #fff;
+    background: var(--accent-soft);
+    border-color: rgba(177, 140, 255, 0.34);
+}
+.flooty-pdf button.active {
+    color: #fff;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+}
+.flooty-pdf #sidebarToggle {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.78);
+    background: rgba(17, 18, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+}
+.flooty-pdf #sidebarToggle:hover { color: #fff; background: rgba(177, 140, 255, 0.16); }
+.flooty-pdf #pdfTopModes {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.flooty-pdf #app.pdf-top-on #pdfTopModes {
+    opacity: 1;
+    transform: translateX(-50%);
+    pointer-events: auto !important;
+}
+.flooty-pdf #pdfTopModes button {
+    border-radius: 999px;
+    padding: 5px 12px;
+    min-height: 26px;
+    font: 11px var(--sans);
+    color: rgba(255, 255, 255, 0.62);
+}
+.flooty-pdf #pdfTopModes button.active { color: #fff; background: var(--accent-soft); border-color: var(--accent-border); }
+.flooty-pdf #pdfBottomBar {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 9px;
+    border-radius: 14px;
+    max-width: calc(100% - 96px);
+    opacity: 0;
+    pointer-events: none !important;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.flooty-pdf #app.pdf-bottom-on #pdfBottomBar {
+    opacity: 1;
+    transform: translateX(-50%);
+    pointer-events: auto !important;
+}
+.flooty-pdf #pdfBottomBar button { border-radius: 8px; }
+.flooty-pdf .pdf-sep { width: 1px; height: 16px; margin: 0 3px; background: rgba(255, 255, 255, 0.1); }
+.flooty-pdf #zoomLabel { min-width: 34px; text-align: center; font: 10px var(--mono); color: var(--muted); }
+.flooty-pdf #pagesContainer { display: flex; align-items: center; gap: 5px; padding: 0 4px; }
+.flooty-pdf #page { min-width: 14px; text-align: right; font: 10px var(--mono); color: rgba(255, 255, 255, 0.82); }
+.flooty-pdf .pdf-page-sep { color: rgba(255, 255, 255, 0.26); font: 10px var(--mono); }
+.flooty-pdf #pages { color: var(--muted); font: 10px var(--mono); }
+.flooty-pdf #spreadToggle, .flooty-pdf #scrollToggle, .flooty-pdf #eraserTool { width: 28px; min-height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.flooty-pdf #status { padding: 0 3px; font: 9px var(--mono); color: var(--muted); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flooty-pdf #fileInfo { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 10px var(--mono); color: var(--muted); }
+@media (max-width: 760px) {
+    .flooty-pdf #fileInfo, .flooty-pdf #status { display: none; }
+}
+.flooty-pdf input[type="number"] {
+    width: 42px;
+    height: 22px;
+    padding: 2px 4px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+}
+.flooty-pdf input[type="number"]:focus { border-color: var(--accent-border); }
+.flooty-pdf #bookmark {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(17, 18, 23, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+    z-index: 22;
+}
+.flooty-pdf #bookmark:hover { color: #fff; background: rgba(17, 18, 23, 0.78); }
+.flooty-pdf #bookmark.active { color: var(--accent); background: rgba(177, 140, 255, 0.18); border-color: var(--accent-border); }
+.flooty-pdf #bookmark.active svg { fill: currentColor; }
+.flooty-pdf #saveCopy {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(17, 18, 23, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    z-index: 22;
+}
+.flooty-pdf #saveCopy:hover { color: #fff; background: rgba(177, 140, 255, 0.16); }
+.flooty-pdf #main { position: relative; z-index: 1; flex: 1; min-height: 0; }
+.flooty-pdf #sidebar {
+    position: absolute;
+    z-index: 12;
+    top: 10px;
+    bottom: 10px;
+    left: 10px;
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    display: flex;
+    flex-direction: column;
+}
+.flooty-pdf #app.sidebar-collapsed #sidebar { display: none; }
+.flooty-pdf #sidebarTabs {
+    display: flex;
+    flex: none;
+    border-bottom: 1px solid var(--border-soft);
+}
+.flooty-pdf #sidebarTabs button {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 9px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 10px 8px;
+}
+.flooty-pdf #sidebarTabs button.active {
+    color: #fff;
+    border-bottom: 1px solid var(--accent);
+    background: var(--accent-soft);
+}
+.flooty-pdf #sidebarContent { flex: 1; overflow: auto; padding: 6px; }
+.flooty-pdf .doc-note { width: 100%; min-height: 64px; resize: vertical; margin: 2px 0 8px; padding: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft); border-radius: 4px; color: var(--fg); font: 11px/1.45 var(--sans); }
+.flooty-pdf .notes-heading { padding: 4px 6px; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.flooty-pdf .notes-empty { padding: 18px 8px; color: var(--muted); font-size: 12px; line-height: 1.5; text-align:center; }
+.flooty-pdf .mark-card { padding: 6px; margin: 4px 0; border: 1px solid var(--border-soft); border-radius: 5px; background: rgba(255,255,255,0.035); }
+.flooty-pdf .mark-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom: 5px; }
+.flooty-pdf .mark-page, .flooty-pdf .mark-remove { border: 0; background: transparent; color: var(--muted); font: 10px var(--mono); padding: 2px 4px; cursor: pointer; }
+.flooty-pdf .mark-page:hover { color: var(--accent); }
+.flooty-pdf .mark-remove:hover { color: #ef5350; }
+.flooty-pdf .mark-quote { max-height: 70px; overflow:auto; margin-bottom: 5px; color: rgba(255,255,255,0.78); font: 11px/1.4 var(--sans); white-space: pre-wrap; }
+.flooty-pdf .mark-note { width:100%; resize:vertical; padding:5px; min-height:34px; background: rgba(255,255,255,0.045); border:1px solid var(--border-soft); border-radius:4px; color:var(--fg); font:11px/1.4 var(--sans); }
+.flooty-pdf .sidebar-item {
+    width: 100%;
+    display: block;
+    padding: 6px 7px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font: 10px/1.5 var(--mono);
+    text-align: left;
+    cursor: pointer;
+}
+.flooty-pdf .sidebar-item:hover {
+    color: #fff;
+    background: var(--surface-2);
+    border-color: var(--border-soft);
+}
+.flooty-pdf .sidebar-item .quote {
+    display: block;
+    margin: 3px 0;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.flooty-pdf .sidebar-item.bookmarked::after { content: " •"; color: var(--accent); }
+.flooty-pdf #viewerContainer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: auto;
+    background: transparent;
+    padding: 10px;
+}
+.flooty-pdf #app:not(.sidebar-collapsed) #viewerContainer {
+    padding-left: 240px;
+}
+.flooty-pdf #viewer {
+    position: relative;
+    margin: 0 auto 32px;
+}
+.flooty-pdf canvas {
+    background: #fff;
+    box-shadow: 0 3px 32px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.flooty-pdf .annotation-layer { pointer-events: none; z-index: 2; }
+.flooty-pdf .annotation { pointer-events: auto; }
+.flooty-pdf .free-text { pointer-events: auto; }
+.flooty-pdf .signature-image { pointer-events: auto; }
+.flooty-pdf .annotation { position: absolute; pointer-events: auto; opacity: 0.34; border-radius: 2px; }
+.flooty-pdf .annotation.current { opacity: 0.55; outline: 1px solid #fff; }
+.flooty-pdf .search-hit { position: absolute; pointer-events: none; opacity: 0.38; border-radius: 2px; background: #e5e510; }
+.flooty-pdf .search-hit.current { opacity: 0.64; outline: 1px solid #fff; }
+.flooty-pdf #dropHint {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.42);
+    font: 15px var(--sans);
+    pointer-events: none;
+}
+.flooty-pdf #dropHint.hidden { display: none; }
+.flooty-pdf #dropHint::after {
+    content: "Drop a PDF";
+    display: inline-block;
+    margin-left: 8px;
+    color: rgba(255, 255, 255, 0.68);
+    font: 15px var(--mono);
+}
+.flooty-pdf #fileInput { position: fixed; left: -10000px; }
+.flooty-pdf ::-webkit-scrollbar { width: 8px; height: 8px; }
+.flooty-pdf ::-webkit-scrollbar-track { background: transparent; }
+.flooty-pdf ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+.flooty-pdf ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+.flooty-pdf #highlightWrap { position: relative; display: inline-flex; }
+.flooty-pdf #highlightMenu { position: absolute; top: calc(100% + 5px); left: 0; z-index: 30; display: flex; gap: 4px; padding: 4px; background: var(--surface-strong); border: 1px solid var(--border); border-radius: 6px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.flooty-pdf #highlightMenu[hidden] { display: none; }
+.flooty-pdf #highlightColor, .flooty-pdf #highlightMenu button { color: var(--swatch); }
+.flooty-pdf #highlightMenu button { width: 24px; height: 24px; min-height: 24px; padding: 0; border-color: transparent; }
+.flooty-pdf .floating-note { position:absolute; z-index:40; max-width:235px; min-width:170px; padding:12px 28px 13px 14px; display:flex; align-items:flex-start; background:rgba(29,28,35,0.74); color:var(--fg); border:1px solid rgba(255,255,255,0.09); border-left:3px solid var(--note-color,var(--accent)); border-radius:12px; font:11px/1.45 var(--sans); white-space:pre-wrap; pointer-events:auto; box-shadow:0 16px 40px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.04); backdrop-filter:blur(24px) saturate(145%); -webkit-backdrop-filter:blur(24px) saturate(145%); }
+.flooty-pdf .floating-note::before { content: ""; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:12px 0 0 12px; background:var(--note-color,var(--accent)); box-shadow:0 0 12px var(--note-color,var(--accent)); }
+.flooty-pdf .floating-note[hidden] { display:none; }
+.flooty-pdf .floating-note-body { flex:none; width:100%; min-width:0; max-height:220px; overflow:auto; color:rgba(255,255,255,0.86); text-shadow:0 1px 1px rgba(0,0,0,0.18); }
+.flooty-pdf .floating-note-close { position:absolute; top:6px; right:7px; width:20px; min-height:20px; padding:0; margin:0; border:0; background:rgba(255,255,255,0.045); color:rgba(255,255,255,0.58); font-size:15px; line-height:1; cursor:pointer; border-radius:7px; transition:background 120ms ease,color 120ms ease; }
+.flooty-pdf .floating-note-close:hover { color:#fff; background:rgba(255,255,255,0.11); }
+.flooty-pdf .selection-popover { position: fixed; z-index: 100; display:flex; flex-direction:column; align-items:stretch; gap:6px; width:max-content; padding:7px; background:rgba(25,24,31,0.82); border:1px solid rgba(255,255,255,0.11); border-radius:12px; box-shadow:0 16px 44px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.045); backdrop-filter:blur(24px) saturate(145%); -webkit-backdrop-filter:blur(24px) saturate(145%); }
+.flooty-pdf .selection-colors { display:flex; gap:5px; align-items:center; }
+.flooty-pdf .selection-popover input { width:100%; height:30px; padding:4px 7px; user-select:text; -webkit-user-select:text; pointer-events:auto; }
+.flooty-pdf .selection-popover[hidden] { display:none; }
+.flooty-pdf .selection-popover button { width:24px; height:24px; min-height:24px; padding:0; color:var(--swatch); }
+.flooty-pdf .selection-popover button.selected { outline: 2px solid var(--accent); outline-offset: 2px; background:rgba(255,255,255,0.08); }
+.flooty-pdf .selection-popover input { width:170px; height:28px; padding:3px 8px; color:var(--fg); background:rgba(255,255,255,0.055); border:1px solid rgba(255,255,255,0.08); border-radius:8px; font:11px var(--sans); outline:none; transition:border-color 120ms ease,background 120ms ease; }
+.flooty-pdf .selection-popover input:focus { background:rgba(255,255,255,0.075); border-color:var(--accent-border); }
+.flooty-pdf #drawTool.active, .flooty-pdf #textTool.active, .flooty-pdf #signTool.active { color:#fff; background: var(--accent-soft); border-color: var(--accent-border); }
+.flooty-pdf .free-text { position:absolute; min-width:80px; min-height:28px; padding:3px 5px; border:1px dashed rgba(20, 21, 26, 0.38); border-radius:3px; background: transparent; overflow:hidden; color:#5edc9a; font: 15px var(--sans); white-space:pre-wrap; }
+.flooty-pdf .free-text:hover { border-color: var(--accent); }
+.flooty-pdf .free-text.editing { border-color: var(--accent); background: rgba(20,21,26,0.7); }
+.flooty-pdf .free-text[contenteditable="true"] { outline: 0; }
+.flooty-pdf .signature-dialog { position: absolute; z-index: 200; top: 48px; right: 8px; width: 390px; padding: 10px; background: var(--surface-strong); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.flooty-pdf .signature-dialog[hidden] { display: none; }
+.flooty-pdf .signature-dialog h3 { margin: 0 0 8px; font: 12px var(--sans); color: var(--fg); }
+.flooty-pdf .signature-dialog canvas { display:block; width:370px; height:110px; background:#fff; border-radius:4px; cursor:crosshair; }
+.flooty-pdf .signature-actions { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
+.signature-image { position:absolute; pointer-events:none; user-select:none; }
+.flooty-pdf .canvasWrapper canvas { position: absolute; top: 0; left: 0; margin: 0; }
+.flooty-pdf .annotation-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.flooty-pdf .drawing-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; touch-action: none; }
+.flooty-pdf .drawing-layer.drawing { pointer-events: auto; }
